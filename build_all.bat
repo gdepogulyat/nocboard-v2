@@ -29,11 +29,13 @@ echo [5/6] Building installers...
 set "ISCC="
 if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 if exist "C:\Program Files\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files\Inno Setup 6\ISCC.exe"
+if exist "C:\Program Files (x86)\Inno Setup 7\ISCC.exe" set "ISCC=C:\Program Files (x86)\Inno Setup 7\ISCC.exe"
+if exist "C:\Program Files\Inno Setup 7\ISCC.exe" set "ISCC=C:\Program Files\Inno Setup 7\ISCC.exe"
 if not "%ISCC%"=="" (
     "%ISCC%" installer\server.iss
     "%ISCC%" installer\agent.iss
 ) else (
-    echo WARNING: Inno Setup 6 not found, skipping Setup.exe.
+    echo WARNING: Inno Setup not found, skipping Setup.exe.
 )
 
 echo [6/6] ALL DONE! Check dist/ folder.
