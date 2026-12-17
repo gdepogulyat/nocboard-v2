@@ -40,6 +40,7 @@ PublicIP   string `json:"public_ip"`
 LocalIP    string `json:"local_ip"`
 PassHash   string `json:"pass_hash"`
 Hosts      []Host `json:"hosts"`
+	Language   string `json:"language"`
 }
 
 type Telemetry struct {
@@ -76,7 +77,7 @@ return filepath.Join(filepath.Dir(exe), "server_config.json")
 }
 
 func loadCfg() {
-cfg = ServerConfig{ListenPort: 9100, PassHash: hashPass("admin"), Hosts: []Host{}}
+cfg = ServerConfig{ListenPort: 9100, Language: "en", PassHash: hashPass("admin"), Hosts: []Host{}}
 if b, err := os.ReadFile(cfgPath()); err == nil {
 _ = json.Unmarshal(b, &cfg)
 }
@@ -216,6 +217,7 @@ time.Sleep(10 * time.Second)
 sub, _ := fs.Sub(webFS, "web")
 http.Handle("/", http.FileServer(http.FS(sub)))
 
+http.HandleFunc("/api/config", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "application/json"); mu.RLock(); _ = json.NewEncoder(w).Encode(map[string]string{"language": cfg.Language}); mu.RUnlock() })
 http.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 var in struct{ Password string }
 _ = json.NewDecoder(r.Body).Decode(&in)
@@ -321,8 +323,12 @@ port := fs.Int("port", 9100, "Web UI port")
 pass := fs.String("pass", "", "Admin password")
 pub := fs.String("pub-ip", "", "Public server IP")
 loc := fs.String("loc-ip", "", "Local server IP")
+			lang := fs.String("lang", "en", "Default UI language (en/ru)")
 _ = fs.Parse(os.Args[2:])
 cfg.ListenPort = *port
+			if *lang != "" {
+				cfg.Language = *lang
+			}
 if *pub != "" {
 cfg.PublicIP = *pub
 }
@@ -347,4 +353,5 @@ return
 }
 _ = s.Run()
 }
+
 

@@ -1,4 +1,4 @@
-cat << 'SCRIPT' | sudo tee /usr/local/bin/get_hw.sh > /dev/null
+﻿cat << 'SCRIPT' | sudo tee /usr/local/bin/get_hw.sh > /dev/null
 #!/bin/bash
 export LC_NUMERIC=C
 METRIC="$1"
@@ -82,3 +82,4 @@ except Exception:
 fi
 SCRIPT
 sudo chmod +x /usr/local/bin/get_hw.sh
+

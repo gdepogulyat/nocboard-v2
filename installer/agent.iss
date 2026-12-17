@@ -1,4 +1,4 @@
-[Setup]
+п»ї[Setup]
 AppName=NocBoard Agent
 AppVersion=2.0
 DefaultDirName={autopf}\NocBoard Agent
@@ -17,7 +17,7 @@ Source: "..\dist\nocboard-agent.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\setup_lhm.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
-Filename: "{app}\nocboard-agent.exe"; Parameters: "install --server ""{code:GetSrvIP}"" --port {code:GetPort}"; Flags: runhidden waituntilterminated
+Filename: "{app}\nocboard-agent.exe"; Parameters: "install --server ""{code:GetSrvIP}"" --port {code:GetPort} --lang {code:GetSelectedLang}"; Flags: runhidden waituntilterminated
 
 [UninstallRun]
 Filename: "{app}\nocboard-agent.exe"; Parameters: "uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "UninstAgent"
@@ -25,30 +25,44 @@ Filename: "{app}\nocboard-agent.exe"; Parameters: "uninstall"; Flags: runhidden 
 [Code]
 var
   CfgPage: TInputQueryWizardPage;
+  LangPage: TInputOptionWizardPage;
   CmdEdit: TNewEdit;
 
 procedure InitializeWizard;
 begin
+  LangPage := CreateInputOptionPage(wpWelcome,
+    'Select Language / Р’С‹Р±РµСЂРёС‚Рµ СЏР·С‹Рє',
+    'Choose the default language for the web interface:',
+    'Р’С‹Р±РµСЂРёС‚Рµ СЏР·С‹Рє РІРµР±-РёРЅС‚РµСЂС„РµР№СЃР° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ:',
+    True, False);
+  LangPage.Add('English');
+  LangPage.Add('Р СѓСЃСЃРєРёР№');
+  LangPage.SelectedValueIndex := 0;
+
   CfgPage := CreateInputQueryPage(wpSelectDir,
-    'Настройка NocBoard Agent',
-    'Укажите адрес сервера мониторинга и порт агента',
-    'В локальной сети можно указать IP или имя хоста сервера. Для работы через интернет — внешний IP или домен.');
-  CfgPage.Add('IP-адрес или имя хоста NocBoard Server:', False);
-  CfgPage.Add('Порт агента (по умолчанию 9105):', False);
+    'РќР°СЃС‚СЂРѕР№РєР° NocBoard Agent',
+    'РЈРєР°Р¶РёС‚Рµ Р°РґСЂРµСЃ СЃРµСЂРІРµСЂР° РјРѕРЅРёС‚РѕСЂРёРЅРіР° Рё РїРѕСЂС‚ Р°РіРµРЅС‚Р°',
+    'Р’ Р»РѕРєР°Р»СЊРЅРѕР№ СЃРµС‚Рё РјРѕР¶РЅРѕ СѓРєР°Р·Р°С‚СЊ IP РёР»Рё РёРјСЏ С…РѕСЃС‚Р° СЃРµСЂРІРµСЂР°. Р”Р»СЏ СЂР°Р±РѕС‚С‹ С‡РµСЂРµР· РёРЅС‚РµСЂРЅРµС‚ вЂ” РІРЅРµС€РЅРёР№ IP РёР»Рё РґРѕРјРµРЅ.');
+  CfgPage.Add('IP-Р°РґСЂРµСЃ РёР»Рё РёРјСЏ С…РѕСЃС‚Р° NocBoard Server:', False);
+  CfgPage.Add('РџРѕСЂС‚ Р°РіРµРЅС‚Р° (РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ 9105):', False);
   CfgPage.Values[0] := '';
   CfgPage.Values[1] := '9105';
 end;
 
 function GetSrvIP(Param: String): String; begin Result := CfgPage.Values[0]; end;
 function GetPort(Param: String): String; begin Result := CfgPage.Values[1]; end;
+function GetSelectedLang(Param: String): String;
+begin
+  if LangPage.SelectedValueIndex = 1 then Result := 'ru' else Result := 'en';
+end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
   if CurPageID = wpFinished then
   begin
     WizardForm.FinishedLabel.Caption :=
-      'NocBoard Agent установлен и запущен как служба.' + #13#10 + #13#10 +
-      'Чтобы включить датчики температуры CPU, скопируйте команду ниже и выполните в PowerShell от Администратора:';
+      'NocBoard Agent СѓСЃС‚Р°РЅРѕРІР»РµРЅ Рё Р·Р°РїСѓС‰РµРЅ РєР°Рє СЃР»СѓР¶Р±Сѓ.' + #13#10 + #13#10 +
+      'Р§С‚РѕР±С‹ РІРєР»СЋС‡РёС‚СЊ РґР°С‚С‡РёРєРё С‚РµРјРїРµСЂР°С‚СѓСЂС‹ CPU, СЃРєРѕРїРёСЂСѓР№С‚Рµ РєРѕРјР°РЅРґСѓ РЅРёР¶Рµ Рё РІС‹РїРѕР»РЅРёС‚Рµ РІ PowerShell РѕС‚ РђРґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂР°:';
     if CmdEdit = nil then
     begin
       CmdEdit := TNewEdit.Create(WizardForm);
