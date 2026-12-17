@@ -26,9 +26,12 @@ echo [4/6] Building Tray...
 go build -ldflags="-s -w -H=windowsgui" -o dist\nocboard-tray.exe .\cmd\tray
 
 echo [5/6] Building installers...
-if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" (
-    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\server.iss
-    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\agent.iss
+set "ISCC="
+if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+if exist "C:\Program Files\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files\Inno Setup 6\ISCC.exe"
+if not "%ISCC%"=="" (
+    "%ISCC%" installer\server.iss
+    "%ISCC%" installer\agent.iss
 ) else (
     echo WARNING: Inno Setup 6 not found, skipping Setup.exe.
 )
