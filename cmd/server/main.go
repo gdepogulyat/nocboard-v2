@@ -275,6 +275,24 @@ cfg.Hosts = append(cfg.Hosts, h)
 saveCfg()
 mu.Unlock()
 go pollAll()
+} else if r.Method == "PUT" {
+var h Host
+if err := json.NewDecoder(r.Body).Decode(&h); err != nil {
+http.Error(w, "Bad request", http.StatusBadRequest)
+return
+}
+mu.Lock()
+for i, existing := range cfg.Hosts {
+if existing.ID == h.ID {
+h.ID = existing.ID
+cfg.Hosts[i] = h
+break
+}
+}
+mu.Unlock()
+saveCfg()
+pollAll()
+w.WriteHeader(http.StatusOK)
 } else if r.Method == "DELETE" {
 id := r.URL.Query().Get("id")
 mu.Lock()
