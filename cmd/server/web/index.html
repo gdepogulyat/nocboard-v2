@@ -7,8 +7,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1117;color:#c9d1d9;min-height:100vh}
-.wn{color:#ffffff}
-.wg{color:#2ea043}
+.wn{color:#fff}.wg{color:#2ea043}
 .header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#161b22;border-bottom:1px solid #30363d;flex-wrap:wrap;gap:10px}
 .header h1{font-size:18px;font-weight:700}
 .hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -22,13 +21,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .card.warn{background:#9e6a03;border-color:#d29922}
 .card.crit{background:#da3633;border-color:#f85149}
 .card.offline{background:#21262d;border-color:#30363d}
-.card h2{font-size:24px;margin-bottom:8px}
-.card .status{font-size:14px;font-weight:bold;margin-bottom:12px}
+.card h2{font-size:22px;margin-bottom:6px;text-align:center;word-break:break-all}
+.card .status{font-size:14px;font-weight:bold;margin-bottom:4px}
+.card .reason{font-size:12px;opacity:.9;margin-bottom:8px;text-align:center}
 .card .metrics{font-size:13px;text-align:center;line-height:1.6}
 .card .del{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.3);border:none;color:#fff;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:16px}
+.card .org{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.35);color:#c9d1d9;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.15)}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;justify-content:center;align-items:center}
 .modal.active{display:flex}
-.mcontent{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:24px;min-width:320px}
+.mcontent{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:24px;min-width:340px}
 .mcontent h3{margin-bottom:16px}
 .mcontent label{display:block;margin-bottom:6px;font-size:13px;color:#8b949e}
 .mcontent input{width:100%;padding:8px;margin-bottom:12px;background:#0d1117;border:1px solid #30363d;color:#c9d1d9;border-radius:4px}
@@ -46,8 +47,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div id="app"></div>
 <script>
 const TR={
-en:{addHost:'+ Host',scan:'Scan LAN',pass:'Change Password',loginT:'Login to NocBoard',loginB:'Login',pwLabel:'Password',addT:'Add Host',ip:'Host IP or Name',port:'Port',save:'Save',cancel:'Cancel',passT:'Change Password',old:'Old Password',new:'New Password',upd:'Update',cpu:'CPU',ram:'RAM',free:'Free space',temp:'CPU Temp',smart:'SMART',life:'Life'},
-ru:{addHost:'+ Хост',scan:'Найти в сети',pass:'Смена пароля',loginT:'Вход в NocBoard',loginB:'Войти',pwLabel:'Пароль',addT:'Добавить хост',ip:'IP или имя хоста',port:'Порт',save:'Сохранить',cancel:'Отмена',passT:'Смена пароля',old:'Старый пароль',new:'Новый пароль',upd:'Изменить',cpu:'CPU',ram:'RAM',free:'Свободно',temp:'Темп. CPU',smart:'SMART',life:'Износ'}};
+en:{addHost:'+ Host',scan:'Scan LAN',pass:'Change Password',loginT:'Login to NocBoard',loginB:'Login',pwLabel:'Password',addT:'Add Host',ip:'Host IP or Name',name:'Display name (optional)',org:'Company (optional)',port:'Port',save:'Save',cancel:'Cancel',passT:'Change Password',old:'Old Password',new:'New Password',upd:'Update',cpu:'CPU',ram:'RAM',free:'Free space',temp:'CPU Temp',smart:'SMART',life:'Life'},
+ru:{addHost:'+ Хост',scan:'Найти в сети',pass:'Смена пароля',loginT:'Вход в NocBoard',loginB:'Войти',pwLabel:'Пароль',addT:'Добавить хост',ip:'IP или имя хоста',name:'Название (опц.)',org:'Компания (опц.)',port:'Порт',save:'Сохранить',cancel:'Отмена',passT:'Смена пароля',old:'Старый пароль',new:'Новый пароль',upd:'Изменить',cpu:'CPU',ram:'RAM',free:'Свободно',temp:'Темп. CPU',smart:'SMART',life:'Износ'}};
 let lang=localStorage.getItem('nb_lang')||null;
 let auth=false,hosts=[];
 const t=k=>(TR[lang]&&TR[lang][k])||TR.en[k]||k;
@@ -55,19 +56,32 @@ const tc=k=>TR.en[k]||k;
 function logo(){return '<span class="wn">Noc</span><span class="wg">Board</span>';}
 function render(){const a=document.getElementById('app');
 if(!auth){a.innerHTML='<div class="login"><div class="lbox"><h2>'+logo()+'</h2><label>'+t('pwLabel')+'</label><input type="password" id="pw"><button class="btn" onclick="login()">'+t('loginB')+'</button></div></div>';return;}
-a.innerHTML='<div class="header"><h1>'+logo()+'</h1><div class="hbtns"><button class="lang-btn'+(lang==='en'?' active':'')+'" onclick="setLang(\'en\')">EN</button><button class="lang-btn'+(lang==='ru'?' active':'')+'" onclick="setLang(\'ru\')">RU</button><button class="btn" onclick="showAdd()">'+t('addHost')+'</button><button class="btn" onclick="scan()">'+t('scan')+'</button><button class="btn" onclick="showPass()">'+t('pass')+'</button></div></div><div class="grid" id="grid"></div><div class="modal" id="mAdd"><div class="mcontent"><h3>'+t('addT')+'</h3><label>'+t('ip')+'</label><input id="hIP"><label>'+t('port')+'</label><input id="hPort" type="number" value="9105"><div class="mbtns"><button class="btn" onclick="closeM()">'+t('cancel')+'</button><button class="btn" onclick="addH()">'+t('save')+'</button></div></div></div><div class="modal" id="mPass"><div class="mcontent"><h3>'+t('passT')+'</h3><label>'+t('old')+'</label><input id="op" type="password"><label>'+t('new')+'</label><input id="np" type="password"><div class="mbtns"><button class="btn" onclick="closeM()">'+t('cancel')+'</button><button class="btn" onclick="chgPass()">'+t('upd')+'</button></div></div></div>';
+a.innerHTML='<div class="header"><h1>'+logo()+'</h1><div class="hbtns"><button class="lang-btn'+(lang==='en'?' active':'')+'" onclick="setLang(\'en\')">EN</button><button class="lang-btn'+(lang==='ru'?' active':'')+'" onclick="setLang(\'ru\')">RU</button><button class="btn" onclick="showAdd()">'+t('addHost')+'</button><button class="btn" onclick="scan()">'+t('scan')+'</button><button class="btn" onclick="showPass()">'+t('pass')+'</button></div></div><div class="grid" id="grid"></div><div class="modal" id="mAdd"><div class="mcontent"><h3>'+t('addT')+'</h3><label>'+t('ip')+'</label><input id="hIP"><label>'+t('name')+'</label><input id="hName"><label>'+t('org')+'</label><input id="hOrg"><label>'+t('port')+'</label><input id="hPort" type="number" value="9105"><div class="mbtns"><button class="btn" onclick="closeM()">'+t('cancel')+'</button><button class="btn" onclick="addH()">'+t('save')+'</button></div></div></div><div class="modal" id="mPass"><div class="mcontent"><h3>'+t('passT')+'</h3><label>'+t('old')+'</label><input id="op" type="password"><label>'+t('new')+'</label><input id="np" type="password"><div class="mbtns"><button class="btn" onclick="closeM()">'+t('cancel')+'</button><button class="btn" onclick="chgPass()">'+t('upd')+'</button></div></div></div>';
 load();}
 function setLang(l){lang=l;localStorage.setItem('nb_lang',l);render();}
 async function login(){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});if(r.ok){auth=true;render();}else alert('Wrong password');}
 async function load(){const r=await fetch('/api/state');if(r.ok){hosts=await r.json();grid();}}
-function grid(){const g=document.getElementById('grid');g.innerHTML=hosts.map(h=>{let c='offline',s='',m='';if(h.online&&h.telemetry){const x=h.telemetry;if((x.temp&&x.temp>85)||(x.disk_life!==null&&x.disk_life<10)){c='crit';s='CRITICAL';}else if(x.cpu>90||x.ram>90||Object.values(x.disks||{}).some(v=>v<=5)){c='warn';s='WARNING';}else{c='ok';}m=tc('cpu')+': '+x.cpu.toFixed(0)+'% | '+tc('ram')+': '+x.ram.toFixed(0)+'%<br>';const d=Object.entries(x.disks||{})[0];if(d)m+=tc('free')+': '+d[0]+': '+d[1]+'%<br>';if(x.temp!==null)m+=tc('temp')+': '+x.temp.toFixed(1)+'°C | ';if(x.disk_life!==null){const sm=x.disk_life===101?'OK':x.disk_life===102?'FAIL':tc('life')+': '+x.disk_life.toFixed(0)+'%';m+=tc('smart')+' ('+(d?d[0]:'')+'): '+sm;}}
-return '<div class="card '+c+'"><button class="del" onclick="del(\''+h.id+'\')">×</button><h2>'+h.ip+'</h2>'+(s?'<div class="status">'+s+'</div>':'')+'<div class="metrics">'+m+'</div></div>';}).join('');}
+function grid(){const g=document.getElementById('grid');g.innerHTML=hosts.map(h=>{let c='offline',s='',rs='',m='';
+if(!h.online){s='OFFLINE';rs=h.last_error||'unreachable';}
+else if(h.telemetry){const x=h.telemetry;let r=[];
+if(x.temp&&x.temp>85)r.push('Temp > 85°C');
+if(x.disk_life!==null&&x.disk_life<10)r.push('Disk life < 10%');
+if(x.cpu>90)r.push('CPU > 90%');
+if(x.ram>90)r.push('RAM > 90%');
+const d=Object.entries(x.disks||{})[0];if(d&&d[1]<=5)r.push('Disk '+d[0]+' ≤ 5%');
+if(r.length){c=r.some(v=>v.startsWith('Temp')||v.startsWith('Disk life'))?'crit':'warn';s=c==='crit'?'CRITICAL':'WARNING';rs=r.join(' | ');}else c='ok';
+m=tc('cpu')+': '+x.cpu.toFixed(0)+'% | '+tc('ram')+': '+x.ram.toFixed(0)+'%<br>';
+if(d)m+=tc('free')+': '+d[0]+': '+d[1]+'%<br>';
+if(x.temp!==null)m+=tc('temp')+': '+x.temp.toFixed(1)+'°C | ';
+if(x.disk_life!==null){const sm=x.disk_life===101?'OK':x.disk_life===102?'FAIL':tc('life')+': '+x.disk_life.toFixed(0)+'%';m+=tc('smart')+' ('+(d?d[0]:'')+'): '+sm;}}
+const title=h.name||h.ip;
+return '<div class="card '+c+'">'+(h.org?'<span class="org">'+h.org+'</span>':'')+'<button class="del" onclick="del(\''+h.id+'\')">×</button><h2>'+title+'</h2>'+(s?'<div class="status">'+s+'</div>':'')+(rs?'<div class="reason">'+rs+'</div>':'')+'<div class="metrics">'+m+'</div></div>';}).join('');}
 function showAdd(){document.getElementById('mAdd').classList.add('active');}
 function showPass(){document.getElementById('mPass').classList.add('active');}
 function closeM(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));}
-async function addH(){const ip=document.getElementById('hIP').value,pt=+document.getElementById('hPort').value;if(ip){await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip,port:pt,name:ip})});closeM();load();}}
+async function addH(){const ip=document.getElementById('hIP').value,nm=document.getElementById('hName').value,org=document.getElementById('hOrg').value,pt=+document.getElementById('hPort').value;if(ip){await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip,port:pt,name:nm||ip,org:org})});closeM();load();}}
 async function del(id){await fetch('/api/hosts?id='+id,{method:'DELETE'});load();}
-async function scan(){const r=await fetch('/api/scan?port=9105');if(r.ok){const f=await r.json();if(!f.length)alert('No agents found');else{for(const h of f)await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip:h.ip,port:h.port,name:h.hostname})});load();}}}
+async function scan(){const r=await fetch('/api/scan?port=9105');if(r.ok){const f=await r.json();if(!f.length)alert('No agents found');else{for(const h of f)await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip:h.ip,port:h.port,name:h.hostname,org:''})});load();}}}
 async function chgPass(){const r=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({old:document.getElementById('op').value,new:document.getElementById('np').value})});if(r.ok){alert('OK');closeM();}else alert('Invalid');}
 (async()=>{if(!lang){try{const c=await(await fetch('/api/config')).json();lang=c.language||'en';}catch(e){lang=(navigator.language||'en').startsWith('ru')?'ru':'en';}}render();})();
 setInterval(()=>{if(auth)load();},10000);
