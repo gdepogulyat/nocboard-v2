@@ -36,7 +36,7 @@ Source: "..\dist\nocboard-agent.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\setup_lhm.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
-Filename: "{app}\nocboard-agent.exe"; Parameters: "install --server ""{code:GetSrvIP}"" --port {code:GetPort}"; Flags: runhidden waituntilterminated
+Filename: "{app}\nocboard-agent.exe"; Parameters: "install --server ""{code:GetSrvIP}"" --port {code:GetPort}"; Flags: runhidden
 Filename: "powershell.exe"; Parameters: "-Command ""Add-MpPreference -ExclusionPath '{app}'"""; Flags: runhidden
 Filename: "powershell.exe"; Parameters: "-Command ""New-NetFirewallRule -DisplayName 'NocBoard Agent' -Direction Inbound -Protocol TCP -LocalPort {code:GetPort} -Action Allow"""; Flags: runhidden
 Filename: "powershell.exe"; Parameters: "-ExecutionPolicy Bypass -File ""{app}\setup_lhm.ps1"""; Flags: runhidden
@@ -68,3 +68,4 @@ begin
   if CurPageID = wpFinished then
     WizardForm.FinishedLabel.Caption := CustomMessage('Finished');
 end;
+
