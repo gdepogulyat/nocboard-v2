@@ -2,7 +2,7 @@
 AppName=NocBoard Server
 AppVersion=2.0
 AppVerName=NocBoard Server
-DefaultDirName={autopf}\NocBoard Server
+DefaultDirName={commonpf32}\NocBoard Server
 DefaultGroupName=NocBoard Server
 OutputDir=..\dist
 OutputBaseFilename=NocBoard-Server-Setup

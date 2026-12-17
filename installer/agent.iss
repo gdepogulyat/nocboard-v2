@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppName=NocBoard Agent
 AppVersion=2.0
-DefaultDirName={pf32}\NocBoard Agent
+DefaultDirName={commonpf32}\NocBoard Agent
 DefaultGroupName=NocBoard Agent
 OutputDir=..\dist
 OutputBaseFilename=NocBoard-Agent-Setup
