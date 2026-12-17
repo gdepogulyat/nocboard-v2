@@ -1,5 +1,7 @@
 ﻿# NocBoard v2.0
 
+![NocBoard Dashboard](screenshot.png)
+
 [Русский](#русский) | [English](#english)
 
 ---
