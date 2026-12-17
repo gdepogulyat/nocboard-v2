@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppName=NocBoard Agent
 AppVersion=2.0
-DefaultDirName={autopf}\NocBoard Agent
+DefaultDirName={pf32}\NocBoard Agent
 DefaultGroupName=NocBoard Agent
 OutputDir=..\dist
 OutputBaseFilename=NocBoard-Agent-Setup
@@ -12,12 +12,34 @@ SolidCompression=yes
 PrivilegesRequired=admin
 WizardStyle=modern
 
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+
+[CustomMessages]
+en.ConfigTitle=NocBoard Agent Setup
+en.ConfigDesc=Specify the monitoring server address and agent port
+en.ConfigSub=In a local network you can use the server IP or hostname. For internet access use the external IP or domain.
+en.ServerLabel=IP address or hostname of NocBoard Server:
+en.PortLabel=Agent port (default 9105):
+en.Finished=NocBoard Agent is installed as a service. CPU temperature and SMART sensors are being activated in the background — they will appear on the dashboard within a minute.
+
+ru.ConfigTitle=Настройка NocBoard Agent
+ru.ConfigDesc=Укажите адрес сервера мониторинга и порт агента
+ru.ConfigSub=В локальной сети можно указать IP или имя хоста сервера. Для работы через интернет — внешний IP или домен.
+ru.ServerLabel=IP-адрес или имя хоста NocBoard Server:
+ru.PortLabel=Порт агента (по умолчанию 9105):
+ru.Finished=NocBoard Agent установлен как служба. Датчики температуры CPU и SMART активируются в фоне — появятся на панели в течение минуты.
+
 [Files]
 Source: "..\dist\nocboard-agent.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\setup_lhm.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
-Filename: "{app}\nocboard-agent.exe"; Parameters: "install --server ""{code:GetSrvIP}"" --port {code:GetPort} --lang {code:GetSelectedLang}"; Flags: runhidden waituntilterminated
+Filename: "{app}\nocboard-agent.exe"; Parameters: "install --server ""{code:GetSrvIP}"" --port {code:GetPort}"; Flags: runhidden waituntilterminated
+Filename: "powershell.exe"; Parameters: "-Command ""Add-MpPreference -ExclusionPath '{app}'"""; Flags: runhidden
+Filename: "powershell.exe"; Parameters: "-Command ""New-NetFirewallRule -DisplayName 'NocBoard Agent' -Direction Inbound -Protocol TCP -LocalPort {code:GetPort} -Action Allow"""; Flags: runhidden
+Filename: "powershell.exe"; Parameters: "-ExecutionPolicy Bypass -File ""{app}\setup_lhm.ps1"""; Flags: runhidden
 
 [UninstallRun]
 Filename: "{app}\nocboard-agent.exe"; Parameters: "uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "UninstAgent"
@@ -25,53 +47,24 @@ Filename: "{app}\nocboard-agent.exe"; Parameters: "uninstall"; Flags: runhidden 
 [Code]
 var
   CfgPage: TInputQueryWizardPage;
-  LangPage: TInputOptionWizardPage;
-  CmdEdit: TNewEdit;
-
-procedure InitializeWizard;
-begin
-  LangPage := CreateInputOptionPage(wpWelcome,
-    'Select Language / Выберите язык',
-    'Choose the default language for the web interface:',
-    'Выберите язык веб-интерфейса по умолчанию:',
-    True, False);
-  LangPage.Add('English');
-  LangPage.Add('Русский');
-  LangPage.SelectedValueIndex := 0;
-
-  CfgPage := CreateInputQueryPage(wpSelectDir,
-    'Настройка NocBoard Agent',
-    'Укажите адрес сервера мониторинга и порт агента',
-    'В локальной сети можно указать IP или имя хоста сервера. Для работы через интернет — внешний IP или домен.');
-  CfgPage.Add('IP-адрес или имя хоста NocBoard Server:', False);
-  CfgPage.Add('Порт агента (по умолчанию 9105):', False);
-  CfgPage.Values[0] := '';
-  CfgPage.Values[1] := '9105';
-end;
 
 function GetSrvIP(Param: String): String; begin Result := CfgPage.Values[0]; end;
 function GetPort(Param: String): String; begin Result := CfgPage.Values[1]; end;
-function GetSelectedLang(Param: String): String;
+
+procedure InitializeWizard;
 begin
-  if LangPage.SelectedValueIndex = 1 then Result := 'ru' else Result := 'en';
+  CfgPage := CreateInputQueryPage(wpSelectDir,
+    CustomMessage('ConfigTitle'),
+    CustomMessage('ConfigDesc'),
+    CustomMessage('ConfigSub'));
+  CfgPage.Add(CustomMessage('ServerLabel'), False);
+  CfgPage.Add(CustomMessage('PortLabel'), False);
+  CfgPage.Values[0] := '';
+  CfgPage.Values[1] := '9105';
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
   if CurPageID = wpFinished then
-  begin
-    WizardForm.FinishedLabel.Caption :=
-      'NocBoard Agent установлен и запущен как службу.' + #13#10 + #13#10 +
-      'Чтобы включить датчики температуры CPU, скопируйте команду ниже и выполните в PowerShell от Администратора:';
-    if CmdEdit = nil then
-    begin
-      CmdEdit := TNewEdit.Create(WizardForm);
-      CmdEdit.Parent := WizardForm.FinishedPage;
-      CmdEdit.Left := WizardForm.FinishedLabel.Left;
-      CmdEdit.Top := WizardForm.FinishedLabel.Top + 75;
-      CmdEdit.Width := WizardForm.FinishedLabel.Width;
-      CmdEdit.ReadOnly := True;
-    end;
-    CmdEdit.Text := 'powershell -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\setup_lhm.ps1') + '"';
-  end;
+    WizardForm.FinishedLabel.Caption := CustomMessage('Finished');
 end;
