@@ -62,7 +62,7 @@ function setLang(l){lang=l;localStorage.setItem('nb_lang',l);render();}
 async function login(){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});if(r.ok){auth=true;render();}else alert('Wrong password');}
 async function load(){const r=await fetch('/api/state');if(r.ok){hosts=await r.json();grid();}}
 function grid(){const g=document.getElementById('grid');g.innerHTML=hosts.map(h=>{let c='offline',s='',rs='',m='';
-if(!h.online){s='OFFLINE';rs=h.last_error||'unreachable';}
+if(!h.online){s='OFFLINE';}
 else if(h.telemetry){const x=h.telemetry;let r=[];
 if(x.temp&&x.temp>85)r.push('Temp > 85°C');
 if(x.disk_life!==null&&x.disk_life<10)r.push('Disk life < 10%');
@@ -88,3 +88,4 @@ setInterval(()=>{if(auth)load();},10000);
 </script>
 </body>
 </html>
+
