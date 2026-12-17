@@ -60,7 +60,7 @@ a.innerHTML='<div class="header"><h1>'+logo()+'</h1><div class="hbtns"><button c
 load();}
 function setLang(l){lang=l;localStorage.setItem('nb_lang',l);render();}
 async function login(){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});if(r.ok){auth=true;render();}else alert('Wrong password');}
-async function load(){const r=await fetch('/api/state');if(r.ok){hosts=await r.json();grid();}}
+async function load(){const r=await fetch('/api/state',{credentials:'same-origin'});if(r.ok){hosts=await r.json();grid();}}
 function grid(){const g=document.getElementById('grid');g.innerHTML=hosts.map(h=>{let c='offline',s='',rs='',m='';
 if(!h.online){s='OFFLINE';}
 else if(h.telemetry){const x=h.telemetry;let r=[];
@@ -81,11 +81,10 @@ function showPass(){document.getElementById('mPass').classList.add('active');}
 function closeM(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));}
 async function addH(){const ip=document.getElementById('hIP').value,nm=document.getElementById('hName').value,org=document.getElementById('hOrg').value,pt=+document.getElementById('hPort').value;if(ip){await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip,port:pt,name:nm||ip,org:org})});closeM();load();}}
 async function del(id){await fetch('/api/hosts?id='+id,{method:'DELETE'});load();}
-async function scan(){const r=await fetch('/api/scan?port=9105');if(r.ok){const f=await r.json();if(!f.length)alert('No agents found');else{for(const h of f)await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip:h.ip,port:h.port,name:h.hostname,org:''})});load();}}}
+async function scan(){const modal=document.createElement('div');modal.className='modal active';modal.innerHTML='<div class="mcontent"><h3>Scanning LAN...</h3><div id="scanStatus">Searching for agents on port 9105...</div><div id="scanResults" style="margin-top:12px;max-height:200px;overflow-y:auto"></div><div class="mbtns" style="margin-top:16px"><button class="btn" id="scanClose" disabled onclick="this.closest(\'.modal\').remove()">Close</button></div></div>';document.body.appendChild(modal);const status=document.getElementById('scanStatus');const results=document.getElementById('scanResults');const closeBtn=document.getElementById('scanClose');try{const r=await fetch('/api/scan?port=9105');if(r.ok){const f=await r.json();if(!f.length){status.textContent='No agents found in local network';}else{status.textContent='Found '+f.length+' agent(s):';for(const h of f){const div=document.createElement('div');div.style.cssText='padding:8px;margin:4px 0;background:#0d1117;border-radius:4px;font-size:13px';div.textContent=(h.hostname||h.ip)+' ('+h.ip+':'+h.port+')';results.appendChild(div);await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip:h.ip,port:h.port,name:h.hostname||h.ip,org:''})});}load();}}else{status.textContent='Scan failed: '+r.status;}}catch(e){status.textContent='Scan error: '+e.message;}closeBtn.disabled=false;}
 async function chgPass(){const r=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({old:document.getElementById('op').value,new:document.getElementById('np').value})});if(r.ok){alert('OK');closeM();}else alert('Invalid');}
-(async()=>{if(!lang){try{const c=await(await fetch('/api/config')).json();lang=c.language||'en';}catch(e){lang=(navigator.language||'en').startsWith('ru')?'ru':'en';}}render();})();
+(async()=>{if(!lang){try{const c=await(await fetch('/api/config')).json();lang=c.language||'en';}catch(e){lang=(navigator.language||'en').startsWith('ru')?'ru':'en';}}try{const s=await fetch('/api/state',{credentials:'same-origin'});if(s.ok)auth=true;}catch(e){}render();})();
 setInterval(()=>{if(auth)load();},10000);
 </script>
 </body>
 </html>
-
