@@ -77,10 +77,10 @@ function render(){
   a.innerHTML='<div class="header"><h1>'+logo()+'</h1><div class="hbtns">'+
     '<button class="lang-btn'+(lang==='en'?' active':'')+'" onclick="setLang(\'en\')">EN</button>'+
     '<button class="lang-btn'+(lang==='ru'?' active':'')+'" onclick="setLang(\'ru\')">RU</button>'+
+    '<button class="btn" id="refreshBtn">'+t('refresh')+'</button>'+
     '<select class="sel" id="intervalSel" title="'+t('interval')+'">'+
     '<option value="5000">5s</option><option value="10000">10s</option><option value="30000">30s</option><option value="60000">60s</option><option value="0">'+t('off')+'</option>'+
     '</select>'+
-    '<button class="btn" id="refreshBtn">'+t('refresh')+'</button>'+
     '<button class="btn" onclick="showAdd()">'+t('addHost')+'</button>'+
     '<button class="btn" onclick="scan()">'+t('scan')+'</button>'+
     '<button class="btn" onclick="showPass()">'+t('pass')+'</button>'+
