@@ -1,6 +1,6 @@
 ﻿# NocBoard v2.0
 
-Русский | English
+[Русский](#русский) | [English](#english)
 
 ---
 
