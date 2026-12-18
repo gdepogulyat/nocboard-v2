@@ -4,7 +4,7 @@
 
 ---
 
-![NocBoard dashboard](screenshot.png)
+![NocBoard dashboard](screenshot.png?v=9)
 
 # Русский
 
@@ -120,6 +120,28 @@ build_all.bat
 
 **В git:** `cmd/`, `installer/`, `go.mod`, `go.sum`, `build_all.bat`, `icon.ico`, `icon.png`, `setup_lhm.ps1`, `setup_linux_hw.sh`, `README.md`, `LICENSE`, `.gitignore`. **Не в git:** `dist/`, `*.syso`, `*.bak`, `server_config.json`, `agent_config.json`, `LHM/`.
 
+## 💖 Поддержать проект
+
+**NocBoard — бесплатный open-source-проект.** Если он помогает вам в работе и вы хотите отблагодарить автора — сделайте добровольный донат. Это лучший способ сказать «спасибо» и мотивировать на дальнейшие улучшения.
+
+Все донаты — **безвозмездные подарки**. Они не дают доступа к какому-либо закрытому контенту, привилегиям или приоритетной поддержке.
+
+### ☕ Оставить чаевые через CloudTips (Т-Банк)
+
+👉 **[pay.cloudtips.ru/p/97b45255](https://pay.cloudtips.ru/p/97b45255)**
+
+CloudTips — сервис от Т-Банка для приёма чаевых. Работает с любой российской картой и через СБП, **без комиссии для отправителя**.
+
+**Как оставить чаевые (3 шага):**
+
+1. Откройте ссылку [pay.cloudtips.ru/p/97b45255](https://pay.cloudtips.ru/p/97b45255).
+2. Введите сумму (можно выбрать готовую или указать свою) и нажмите **«Поддержать»**.
+3. Оплатите картой любого банка РФ или через **СБП** (сканирование QR из приложения банка). Готово — деньги уходят автору мгновенно.
+
+> Если ссылка не открывается в браузере — попробуйте открыть её из мобильного приложения банка через «Оплата по ссылке / QR».
+
+Спасибо за поддержку! ❤️
+
 ## Лицензия
 MIT — см. LICENSE.
 
@@ -200,6 +222,28 @@ build_all.bat
 ```
 
 `go mod tidy` → Windows binaries `GOARCH=386` (tray with `-H=windowsgui`) + Linux `amd64` → `ISCC.exe installer\server.iss` and `installer\agent.iss`. Output in `dist/`.
+
+## 💖 Support the project
+
+**NocBoard is a free open-source project.** If it helps you at work and you'd like to thank the author, you can send a voluntary donation. It's the best way to say "thank you" and to motivate further development.
+
+All donations are **gratuitous gifts**. They do not grant access to any closed content, privileges, or priority support.
+
+### ☕ Leave a tip via CloudTips (T-Bank)
+
+👉 **[pay.cloudtips.ru/p/97b45255](https://pay.cloudtips.ru/p/97b45255)**
+
+CloudTips is a tipping service by T-Bank. It accepts any Russian bank card and SBP (Fast Payment System) — **no fee for the sender**.
+
+**How to leave a tip (3 steps):**
+
+1. Open [pay.cloudtips.ru/p/97b45255](https://pay.cloudtips.ru/p/97b45255).
+2. Enter an amount (pick a preset or enter your own) and click **"Поддержать"** (Support).
+3. Pay with any Russian bank card or via **SBP** (scan the QR in your banking app). Done — the money reaches the author instantly.
+
+> If the link doesn't open in a browser, try opening it from your bank's mobile app via "Pay by link / QR".
+
+Thank you for your support! ❤️
 
 ## License
 MIT — see LICENSE.
