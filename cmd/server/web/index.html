@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>NocBoard</title>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <style>
@@ -55,8 +58,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div id="app"></div>
 <script>
 const TR={
-en:{addHost:'+ Host',scan:'Scan LAN',pass:'Change Password',refresh:'Refresh',interval:'Interval',off:'Off',loginT:'Login to NocBoard',loginB:'Login',pwLabel:'Password',addT:'Add Host',editT:'Edit Host',ip:'Host IP or Name',name:'Display name (optional)',org:'Company (optional)',port:'Port',save:'Save',cancel:'Cancel',passT:'Change Password',old:'Old Password',new:'New Password',upd:'Update',cpu:'CPU',ram:'RAM',free:'Free space',temp:'CPU Temp',smart:'SMART',life:'Life',scanTitle:'Scanning LAN...',scanSearching:'Searching for agents on port 9105...',scanFound:'Found ',scanAgents:' agent(s):',scanNone:'No agents found in local network',scanFailed:'Scan failed: ',scanError:'Scan error: ',scanClose:'Close',serverDown:'Server unavailable — showing last known data. Check the NocBoardServer service.',noHosts:'No hosts added. Click "+ Host" or "Scan LAN" to add agents.'},
-ru:{addHost:'+ Хост',scan:'Найти в LAN',pass:'Смена пароля',refresh:'Обновить',interval:'Интервал',off:'Выкл',loginT:'Вход в NocBoard',loginB:'Войти',pwLabel:'Пароль',addT:'Добавить хост',editT:'Изменить хост',ip:'IP или имя хоста',name:'Название (опц.)',org:'Компания (опц.)',port:'Порт',save:'Сохранить',cancel:'Отмена',passT:'Смена пароля',old:'Старый пароль',new:'Новый пароль',upd:'Изменить',cpu:'CPU',ram:'RAM',free:'Свободно',temp:'Темп. CPU',smart:'SMART',life:'Износ',scanTitle:'Поиск в LAN...',scanSearching:'Поиск агентов на порту 9105...',scanFound:'Найдено ',scanAgents:' агент(ов):',scanNone:'Агенты не найдены в локальной сети',scanFailed:'Ошибка сканирования: ',scanError:'Ошибка: ',scanClose:'Закрыть',serverDown:'Сервер недоступен — показаны последние данные. Проверьте службу NocBoardServer.',noHosts:'Хосты не добавлены. Нажмите "+ Хост" или "Найти в LAN" для добавления агентов.'}};
+en:{addHost:'+ Host',scan:'Scan LAN',pass:'Change Password',refresh:'Refresh',interval:'Interval',off:'Off',loginT:'Login to NocBoard',loginB:'Login',pwLabel:'Password',addT:'Add Host',editT:'Edit Host',ip:'Host IP or Name',name:'Display name (optional)',org:'Company (optional)',port:'Port',save:'Save',cancel:'Cancel',passT:'Change Password',old:'Old Password',new:'New Password',upd:'Update',cpu:'CPU',ram:'RAM',free:'Free space',temp:'CPU Temp',smart:'SMART',life:'Life',scanTitle:'Scanning LAN...',scanSearching:'Searching for agents on port 9105...',scanFound:'Found ',scanNew:' new, ',scanExist:' already added',scanNone:'No agents found in local network',scanAllAdded:'All agents already added',scanFailed:'Scan failed: ',scanError:'Scan error: ',scanClose:'Close',serverDown:'Server unavailable — showing last known data. Check the NocBoardServer service.',noHosts:'No hosts added. Click "+ Host" or "Scan LAN" to add agents.'},
+ru:{addHost:'+ Хост',scan:'Найти в LAN',pass:'Смена пароля',refresh:'Обновить',interval:'Интервал',off:'Выкл',loginT:'Вход в NocBoard',loginB:'Войти',pwLabel:'Пароль',addT:'Добавить хост',editT:'Изменить хост',ip:'IP или имя хоста',name:'Название (опц.)',org:'Компания (опц.)',port:'Порт',save:'Сохранить',cancel:'Отмена',passT:'Смена пароля',old:'Старый пароль',new:'Новый пароль',upd:'Изменить',cpu:'CPU',ram:'RAM',free:'Свободно',temp:'Темп. CPU',smart:'SMART',life:'Износ',scanTitle:'Поиск в LAN...',scanSearching:'Поиск агентов на порту 9105...',scanFound:'Найдено ',scanNew:' новых, ',scanExist:' уже добавлено',scanNone:'Агенты не найдены в локальной сети',scanAllAdded:'Все агенты уже добавлены',scanFailed:'Ошибка сканирования: ',scanError:'Ошибка: ',scanClose:'Закрыть',serverDown:'Сервер недоступен — показаны последние данные. Проверьте службу NocBoardServer.',noHosts:'Хосты не добавлены. Нажмите "+ Хост" или "Найти в LAN" для добавления агентов.'}};
 let lang=localStorage.getItem('nb_lang')||null;
 let auth=false,hosts=[],serverDown=false;
 let refreshMs=parseInt(localStorage.getItem('nb_refresh')||'10000',10);
@@ -67,7 +70,8 @@ function logo(){return '<span class="wn">Noc</span><span class="wg">Board</span>
 function render(){
   const a=document.getElementById('app');
   if(!auth){
-    a.innerHTML='<div class="login"><div class="lbox"><h2>'+logo()+'</h2><label>'+t('pwLabel')+'</label><input type="password" id="pw"><button class="btn" onclick="login()">'+t('loginB')+'</button></div></div>';
+    a.innerHTML='<div class="login"><div class="lbox"><h2>'+logo()+'</h2><label>'+t('pwLabel')+'</label><input type="password" id="pw" onkeydown="if(event.key===\'Enter\')login()"><button class="btn" onclick="login()">'+t('loginB')+'</button></div></div>';
+    setTimeout(()=>{const pw=document.getElementById('pw');if(pw)pw.focus();},100);
     return;
   }
   a.innerHTML='<div class="header"><h1>'+logo()+'</h1><div class="hbtns">'+
@@ -81,7 +85,7 @@ function render(){
     '<button class="btn" onclick="scan()">'+t('scan')+'</button>'+
     '<button class="btn" onclick="showPass()">'+t('pass')+'</button>'+
     '</div></div>'+
-    '<div class="banner'+(serverDown&&hosts.length===0?' show':'')+'" id="banner">'+t('serverDown')+'</div>'+
+    '<div class="banner" id="banner">'+t('serverDown')+'</div>'+
     '<div class="grid" id="grid"></div>'+
     '<div class="modal" id="mAdd"><div class="mcontent"><h3>'+t('addT')+'</h3><label>'+t('ip')+'</label><input id="hIP"><label>'+t('name')+'</label><input id="hName"><label>'+t('org')+'</label><input id="hOrg"><label>'+t('port')+'</label><input id="hPort" type="number" value="9105"><div class="mbtns"><button class="btn" onclick="closeM()">'+t('cancel')+'</button><button class="btn" onclick="addH()">'+t('save')+'</button></div></div></div>'+
     '<div class="modal" id="mEdit"><div class="mcontent"><h3>'+t('editT')+'</h3><input type="hidden" id="eID"><label>'+t('ip')+'</label><input id="eIP"><label>'+t('name')+'</label><input id="eName"><label>'+t('org')+'</label><input id="eOrg"><label>'+t('port')+'</label><input id="ePort" type="number"><div class="mbtns"><button class="btn" onclick="closeM()">'+t('cancel')+'</button><button class="btn" onclick="saveEdit()">'+t('save')+'</button></div></div></div>'+
@@ -89,53 +93,59 @@ function render(){
   const sel=document.getElementById('intervalSel');
   if(sel){
     sel.value=String(refreshMs);
-    sel.onchange=()=>{
-      refreshMs=parseInt(sel.value,10);
-      localStorage.setItem('nb_refresh',String(refreshMs));
-      applyTimer();
-    };
+    sel.onchange=()=>{refreshMs=parseInt(sel.value,10);localStorage.setItem('nb_refresh',String(refreshMs));applyTimer();};
   }
   const rb=document.getElementById('refreshBtn');
   if(rb)rb.onclick=()=>load();
   applyTimer();
+  updateBanner();
+}
+function updateBanner(){
+  const b=document.getElementById('banner');
+  if(b){
+    if(serverDown&&hosts.length>0)b.classList.add('show');
+    else b.classList.remove('show');
+  }
 }
 function applyTimer(){
-  if(refreshTimer)clearInterval(refreshTimer);
+  if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}
   if(refreshMs>0)refreshTimer=setInterval(()=>{if(auth)load();},refreshMs);
 }
 function setLang(l){lang=l;localStorage.setItem('nb_lang',l);render();}
 async function login(){
-  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});
-  if(r.ok){auth=true;render();}else alert('Wrong password');
+  const pw=document.getElementById('pw');
+  if(!pw||!pw.value)return;
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value})});
+  if(r.ok){auth=true;render();load();}else alert('Wrong password');
 }
 async function load(){
   try{
     const r=await fetch('/api/state',{credentials:'same-origin'});
     if(r.ok){
-      hosts=await r.json();
+      const data=await r.json();
+      hosts=data||[];
       serverDown=false;
       grid();
+      updateBanner();
     }else if(r.status===401){
       auth=false;
       render();
     }else{
       serverDown=true;
       grid();
+      updateBanner();
     }
   }catch(e){
     serverDown=true;
     grid();
+    updateBanner();
   }
 }
 function grid(){
   const g=document.getElementById('grid');
   if(!g)return;
-  if(hosts.length===0&&!serverDown){
+  if(hosts.length===0){
     g.innerHTML='<div style="text-align:center;padding:40px;color:#8b949e">'+t('noHosts')+'</div>';
-    return;
-  }
-  if(hosts.length===0&&serverDown){
-    g.innerHTML='';
     return;
   }
   g.innerHTML=hosts.map(h=>{
@@ -150,61 +160,30 @@ function grid(){
       if(x.ram>90)r.push('RAM > 90%');
       const d=Object.entries(x.disks||{})[0];
       if(d&&d[1]<=5)r.push('Disk '+d[0]+' ≤ 5%');
-      if(r.length){
-        c=r.some(v=>v.startsWith('Temp')||v.startsWith('Disk life'))?'crit':'warn';
-        s=c==='crit'?'CRITICAL':'WARNING';
-        rs=r.join(' | ');
-      }else c='ok';
+      if(r.length){c=r.some(v=>v.startsWith('Temp')||v.startsWith('Disk life'))?'crit':'warn';s=c==='crit'?'CRITICAL':'WARNING';rs=r.join(' | ');}else c='ok';
       m=tc('cpu')+': '+x.cpu.toFixed(0)+'% | '+tc('ram')+': '+x.ram.toFixed(0)+'%<br>';
       if(d)m+=tc('free')+': '+d[0]+': '+d[1]+'%<br>';
       if(x.temp!==null)m+=tc('temp')+': '+x.temp.toFixed(1)+'°C | ';
-      if(x.disk_life!==null){
-        const sm=x.disk_life===101?'OK':x.disk_life===102?'FAIL':tc('life')+': '+x.disk_life.toFixed(0)+'%';
-        m+=tc('smart')+' ('+(d?d[0]:'')+'): '+sm;
-      }
+      if(x.disk_life!==null){const sm=x.disk_life===101?'OK':x.disk_life===102?'FAIL':tc('life')+': '+x.disk_life.toFixed(0)+'%';m+=tc('smart')+' ('+(d?d[0]:'')+'): '+sm;}
     }
     const title=h.name||h.ip;
     const sub=(h.name&&h.name!==h.ip)?h.ip:'';
-    return '<div class="card '+c+(serverDown?' stale':'')+'">'+
-      (h.org?'<span class="org">'+h.org+'</span>':'')+
-      '<button class="edit" title="Edit" onclick="edit(\''+h.id+'\')">✎</button>'+
-      '<button class="del" onclick="del(\''+h.id+'\')">×</button>'+
-      '<h2>'+title+'</h2>'+
-      (sub?'<div class="sub">'+sub+'</div>':'')+
-      (s?'<div class="status">'+s+'</div>':'')+
-      (rs?'<div class="reason">'+rs+'</div>':'')+
-      '<div class="metrics">'+m+'</div></div>';
+    return '<div class="card '+c+(serverDown?' stale':'')+'">'+(h.org?'<span class="org">'+h.org+'</span>':'')+'<button class="edit" title="Edit" onclick="edit(\''+h.id+'\')">✎</button><button class="del" onclick="del(\''+h.id+'\')">×</button><h2>'+title+'</h2>'+(sub?'<div class="sub">'+sub+'</div>':'')+(s?'<div class="status">'+s+'</div>':'')+(rs?'<div class="reason">'+rs+'</div>':'')+'<div class="metrics">'+m+'</div></div>';
   }).join('');
 }
 function showAdd(){document.getElementById('mAdd').classList.add('active');}
 function showPass(){document.getElementById('mPass').classList.add('active');}
-function edit(id){
-  const h=hosts.find(x=>x.id===id);
-  if(!h)return;
-  document.getElementById('eID').value=h.id;
-  document.getElementById('eIP').value=h.ip;
-  document.getElementById('eName').value=h.name||'';
-  document.getElementById('eOrg').value=h.org||'';
-  document.getElementById('ePort').value=h.port;
-  document.getElementById('mEdit').classList.add('active');
-}
+function edit(id){const h=hosts.find(x=>x.id===id);if(!h)return;document.getElementById('eID').value=h.id;document.getElementById('eIP').value=h.ip;document.getElementById('eName').value=h.name||'';document.getElementById('eOrg').value=h.org||'';document.getElementById('ePort').value=h.port;document.getElementById('mEdit').classList.add('active');}
 function closeM(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));}
 async function addH(){
-  const ip=document.getElementById('hIP').value,
-        nm=document.getElementById('hName').value,
-        org=document.getElementById('hOrg').value,
-        pt=+document.getElementById('hPort').value;
+  const ip=document.getElementById('hIP').value,nm=document.getElementById('hName').value,org=document.getElementById('hOrg').value,pt=+document.getElementById('hPort').value;
   if(ip){
     const r=await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip,port:pt,name:nm,org:org})});
     if(r.ok){closeM();load();}else alert('Add failed');
   }
 }
 async function saveEdit(){
-  const id=document.getElementById('eID').value,
-        ip=document.getElementById('eIP').value,
-        nm=document.getElementById('eName').value,
-        org=document.getElementById('eOrg').value,
-        pt=+document.getElementById('ePort').value;
+  const id=document.getElementById('eID').value,ip=document.getElementById('eIP').value,nm=document.getElementById('eName').value,org=document.getElementById('eOrg').value,pt=+document.getElementById('ePort').value;
   if(!ip)return;
   const r=await fetch('/api/hosts',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,ip,port:pt,name:nm,org:org})});
   if(r.ok){closeM();load();}else alert('Update failed');
@@ -224,11 +203,19 @@ async function scan(){
   try{
     const r=await fetch('/api/scan?port=9105');
     if(r.ok){
-      const f=await r.json();
-      if(!f.length){status.textContent=t('scanNone');}
-      else{
-        status.textContent=t('scanFound')+f.length+t('scanAgents');
-        for(const h of f){
+      const found=await r.json();
+      const existingIPs=new Set(hosts.map(h=>h.ip));
+      const newAgents=found.filter(h=>!existingIPs.has(h.ip));
+      const existingAgents=found.filter(h=>existingIPs.has(h.ip));
+      if(newAgents.length===0&&existingAgents.length===0){
+        status.textContent=t('scanNone');
+      }else if(newAgents.length===0){
+        status.textContent=t('scanAllAdded');
+      }else{
+        let msg=t('scanFound')+newAgents.length+t('scanNew');
+        if(existingAgents.length>0)msg+=existingAgents.length+t('scanExist');
+        status.textContent=msg;
+        for(const h of newAgents){
           const div=document.createElement('div');
           div.style.cssText='padding:8px;margin:4px 0;background:#0d1117;border-radius:4px;font-size:13px';
           div.textContent=(h.hostname||h.ip)+' ('+h.ip+':'+h.port+')';
@@ -246,17 +233,10 @@ async function chgPass(){
   if(r.ok){alert('OK');closeM();}else alert('Invalid');
 }
 (async()=>{
-  if(!lang){
-    try{
-      const c=await(await fetch('/api/config')).json();
-      lang=c.language||'ru';
-    }catch(e){lang=(navigator.language||'en').startsWith('ru')?'ru':'en';}
-  }
-  try{
-    const s=await fetch('/api/state',{credentials:'same-origin'});
-    if(s.ok)auth=true;
-  }catch(e){}
+  if(!lang){try{const c=await(await fetch('/api/config')).json();lang=c.language||'ru';}catch(e){lang=(navigator.language||'en').startsWith('ru')?'ru':'en';}}
+  try{const s=await fetch('/api/state',{credentials:'same-origin'});if(s.ok)auth=true;}catch(e){}
   render();
+  if(auth)load();
 })();
 </script>
 </body>
