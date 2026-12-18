@@ -158,5 +158,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$BinDir\get_hw.ps1" tem
 Write-Host -NoNewline "OS Disk Health (101=OK, 102=FAIL): "
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$BinDir\get_hw.ps1" disk
 
-Read-Host "`nPress Enter to exit"
+
+
+
+
 

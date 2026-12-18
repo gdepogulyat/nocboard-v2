@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NocBoard</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1117;color:#c9d1d9;min-height:100vh}
@@ -50,8 +51,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div id="app"></div>
 <script>
 const TR={
-en:{addHost:'+ Host',scan:'Scan LAN',pass:'Change Password',loginT:'Login to NocBoard',loginB:'Login',pwLabel:'Password',addT:'Add Host',editT:'Edit Host',ip:'Host IP or Name',name:'Display name (optional)',org:'Company (optional)',port:'Port',save:'Save',cancel:'Cancel',passT:'Change Password',old:'Old Password',new:'New Password',upd:'Update',cpu:'CPU',ram:'RAM',free:'Free space',temp:'CPU Temp',smart:'SMART',life:'Life',scanTitle:t('scanTitle'),scanSearching:t('scanSearching'),scanFound:'Found ',scanAgents:' agent(s):',scanNone:t('scanNone'),scanFailed:'Scan failed: ',scanError:'Scan error: ',scanClose:'Close'},
-ru:{addHost:'+ Хост',scan:'Найти в сети',pass:'Смена пароля',loginT:'Вход в NocBoard',loginB:'Войти',pwLabel:'Пароль',addT:'Добавить хост',editT:'Изменить хост',ip:'IP или имя хоста',name:'Название (опц.)',org:'Компания (опц.)',port:'Порт',save:'Сохранить',cancel:'Отмена',passT:'Смена пароля',old:'Старый пароль',new:'Новый пароль',upd:'Изменить',cpu:'CPU',ram:'RAM',free:'Свободно',temp:'Темп. CPU',smart:'SMART',life:'Износ'}};
+en:{addHost:'+ Host',scan:'Scan LAN',pass:'Change Password',loginT:'Login to NocBoard',loginB:'Login',pwLabel:'Password',addT:'Add Host',editT:'Edit Host',ip:'Host IP or Name',name:'Display name (optional)',org:'Company (optional)',port:'Port',save:'Save',cancel:'Cancel',passT:'Change Password',old:'Old Password',new:'New Password',upd:'Update',cpu:'CPU',ram:'RAM',free:'Free space',temp:'CPU Temp',smart:'SMART',life:'Life',scanTitle:'Scanning LAN...',scanSearching:'Searching for agents on port 9105...',scanFound:'Found ',scanAgents:' agent(s):',scanNone:'No agents found in local network',scanFailed:'Scan failed: ',scanError:'Scan error: ',scanClose:'Close'},
+ru:{addHost:'+ Хост',scan:'Найти в LAN',pass:'Смена пароля',loginT:'Вход в NocBoard',loginB:'Войти',pwLabel:'Пароль',addT:'Добавить хост',editT:'Изменить хост',ip:'IP или имя хоста',name:'Название (опц.)',org:'Компания (опц.)',port:'Порт',save:'Сохранить',cancel:'Отмена',passT:'Смена пароля',old:'Старый пароль',new:'Новый пароль',upd:'Изменить',cpu:'CPU',ram:'RAM',free:'Свободно',temp:'Темп. CPU',smart:'SMART',life:'Износ',scanTitle:'Поиск в LAN...',scanSearching:'Поиск агентов на порту 9105...',scanFound:'Найдено ',scanAgents:' агент(ов):',scanNone:'Агенты не найдены в локальной сети',scanFailed:'Ошибка сканирования: ',scanError:'Ошибка: ',scanClose:'Закрыть'}};
 let lang=localStorage.getItem('nb_lang')||null;
 let auth=false,hosts=[];
 const t=k=>(TR[lang]&&TR[lang][k])||TR.en[k]||k;
@@ -87,19 +88,11 @@ function closeM(){document.querySelectorAll('.modal').forEach(m=>m.classList.rem
 async function addH(){const ip=document.getElementById('hIP').value,nm=document.getElementById('hName').value,org=document.getElementById('hOrg').value,pt=+document.getElementById('hPort').value;if(ip){await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip,port:pt,name:nm,org:org})});closeM();load();}}
 async function saveEdit(){const id=document.getElementById('eID').value,ip=document.getElementById('eIP').value,nm=document.getElementById('eName').value,org=document.getElementById('eOrg').value,pt=+document.getElementById('ePort').value;if(!ip)return;const r=await fetch('/api/hosts',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,ip,port:pt,name:nm,org:org})});if(r.ok){closeM();load();}else alert('Update failed');}
 async function del(id){await fetch('/api/hosts?id='+id,{method:'DELETE'});load();}
-async function scan(){const modal=document.createElement('div');modal.className='modal active';modal.innerHTML='<div class="mcontent"><h3>Scanning LAN...</h3><div id="scanStatus">Searching for agents on port 9105...</div><div id="scanResults" style="margin-top:12px;max-height:200px;overflow-y:auto"></div><div class="mbtns" style="margin-top:16px"><button class="btn" id="scanClose" disabled onclick="this.closest(\'.modal\').remove()">Close</button></div></div>';document.body.appendChild(modal);const status=document.getElementById('scanStatus');const results=document.getElementById('scanResults');const closeBtn=document.getElementById('scanClose');try{const r=await fetch('/api/scan?port=9105');if(r.ok){const f=await r.json();if(!f.length){status.textContent=t('scanNone');}else{status.textContent=t('scanFound')+f.length+t('scanAgents');for(const h of f){const div=document.createElement('div');div.style.cssText='padding:8px;margin:4px 0;background:#0d1117;border-radius:4px;font-size:13px';div.textContent=(h.hostname||h.ip)+' ('+h.ip+':'+h.port+')';results.appendChild(div);await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip:h.ip,port:h.port,name:h.hostname||'',org:''})});}load();}}else{status.textContent=t('scanFailed')+r.status;}}catch(e){status.textContent=t('scanError')+e.message;}closeBtn.disabled=false;}
+async function scan(){const modal=document.createElement('div');modal.className='modal active';modal.innerHTML='<div class="mcontent"><h3>'+t('scanTitle')+'</h3><div id="scanStatus">'+t('scanSearching')+'</div><div id="scanResults" style="margin-top:12px;max-height:200px;overflow-y:auto"></div><div class="mbtns" style="margin-top:16px"><button class="btn" id="scanClose" disabled onclick="this.closest(\'.modal\').remove()">'+t('scanClose')+'</button></div></div>';document.body.appendChild(modal);const status=document.getElementById('scanStatus');const results=document.getElementById('scanResults');const closeBtn=document.getElementById('scanClose');try{const r=await fetch('/api/scan?port=9105');if(r.ok){const f=await r.json();if(!f.length){status.textContent=t('scanNone');}else{status.textContent=t('scanFound')+f.length+t('scanAgents');for(const h of f){const div=document.createElement('div');div.style.cssText='padding:8px;margin:4px 0;background:#0d1117;border-radius:4px;font-size:13px';div.textContent=(h.hostname||h.ip)+' ('+h.ip+':'+h.port+')';results.appendChild(div);await fetch('/api/hosts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip:h.ip,port:h.port,name:h.hostname||'',org:''})});}load();}}else{status.textContent=t('scanFailed')+r.status;}}catch(e){status.textContent=t('scanError')+e.message;}closeBtn.disabled=false;}
 async function chgPass(){const r=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({old:document.getElementById('op').value,new:document.getElementById('np').value})});if(r.ok){alert('OK');closeM();}else alert('Invalid');}
 (async()=>{if(!lang){try{const c=await(await fetch('/api/config')).json();lang=c.language||'en';}catch(e){lang=(navigator.language||'en').startsWith('ru')?'ru':'en';}}try{const s=await fetch('/api/state',{credentials:'same-origin'});if(s.ok)auth=true;}catch(e){}render();})();
 setInterval(()=>{if(auth)load();},10000);
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
 
