@@ -4,7 +4,7 @@
 
 ---
 
-![NocBoard dashboard](screenshot.png?v=12)
+
 
 # Русский
 
