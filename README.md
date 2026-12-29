@@ -41,8 +41,8 @@ This is a complete rewrite of the original [nocboard](https://github.com/gdepogu
 
     ┌─────────────────────┐         HTTP :9105          ┌─────────────────────┐
     │  NocBoard Server    │ ◄────────────────────────── │  NocBoard Agent     │
-    │  (web UI :9100)     │                              │  (metrics endpoint) │
-    └─────────────────────┘                              └─────────────────────┘
+    │  (web UI :9100)     │                             │  (metrics endpoint) │
+    └─────────────────────┘                             └─────────────────────┘
             │
             ▼
        Browser client
@@ -53,7 +53,7 @@ This is a complete rewrite of the original [nocboard](https://github.com/gdepogu
 
 ### Repository Structure
 
-    nocboard-v2.1/
+    nocboard-v2/
     ├── cmd/
     │   ├── server/        # Web server + polling + REST API
     │   │   └── web/       # Embedded frontend (index.html, favicon.ico)
@@ -217,8 +217,8 @@ Thank you for your support! ❤️
 
     ┌─────────────────────┐         HTTP :9105          ┌─────────────────────┐
     │  NocBoard Server    │ ◄────────────────────────── │  NocBoard Agent     │
-    │  (web UI :9100)     │                              │  (metrics endpoint) │
-    └─────────────────────┘                              └─────────────────────┘
+    │  (web UI :9100)     │                             │  (metrics endpoint) │
+    └─────────────────────┘                             └─────────────────────┘
             │
             ▼
        Браузер клиента
@@ -229,12 +229,12 @@ Thank you for your support! ❤️
 
 ### Структура репозитория
 
-    nocboard-v2.1/
+    nocboard-v2/
     ├── cmd/
     │   ├── server/        # Веб-сервер + опрос + REST API
     │   │   └── web/       # Встроенный фронтенд (index.html, favicon.ico)
     │   └── agent/         # Эндпоинт метрик + запуск датчиков
-    │       └── assets/    #  # get_hw.sh + LibreHardwareMonitorLib.xml
+    │       └── assets/    # get_hw.sh + LibreHardwareMonitorLib.xml
     ├── installer/         # Скрипты Inno Setup (только Windows)
     ├── setup_lhm.ps1      # Установщик датчиков Windows (LHM + get_hw.ps1)
     ├── setup_linux_hw.sh  # Установщик датчиков Linux (lm-sensors + smartctl)
