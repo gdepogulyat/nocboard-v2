@@ -70,7 +70,7 @@ $ErrorActionPreference = "SilentlyContinue"
 $BinDir = $PSScriptRoot
 $DllPath = "$BinDir\LHM\LibreHardwareMonitorLib.dll"
 $CacheFile = "$BinDir\hw_cache.json"
-# Коды: 0-100 = % здоровья SSD | 101 = Good | 102 = Bad | 103 = Unideal
+# Status codes: 0-100 = SSD health %, 101 = Good, 102 = Bad, 103 = Unideal
 
 function Get-CpuTemp {
     if (-not (Test-Path $DllPath)) { return 0 }
