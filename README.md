@@ -1,4 +1,4 @@
-﻿# NocBoard
+﻿# NocBoard 2
 
 **[English](#english)** | **[Русский](#русский)**
 
